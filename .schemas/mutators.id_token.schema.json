@@ -32,6 +32,9 @@
       "pattern": "^[0-9]+(ns|us|ms|s|m|h)$",
       "default": "1m",
       "examples": ["1h", "1m", "30s"]
+    },
+    "disable_cache": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false

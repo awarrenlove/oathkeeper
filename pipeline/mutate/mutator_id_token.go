@@ -29,6 +29,7 @@ import (
 )
 
 type MutatorIDTokenRegistry interface {
+	x.RegistryLogger
 	credentials.SignerRegistry
 }
 
@@ -43,10 +44,11 @@ type MutatorIDToken struct {
 }
 
 type CredentialsIDTokenConfig struct {
-	Claims    string `json:"claims"`
-	IssuerURL string `json:"issuer_url"`
-	JWKSURL   string `json:"jwks_url"`
-	TTL       string `json:"ttl"`
+	Claims       string `json:"claims"`
+	IssuerURL    string `json:"issuer_url"`
+	JWKSURL      string `json:"jwks_url"`
+	TTL          string `json:"ttl"`
+	DisableCache bool   `json:"disable_cache"`
 }
 
 func (c *CredentialsIDTokenConfig) ClaimsTemplateID() string {
@@ -125,6 +127,11 @@ func (a *MutatorIDToken) Mutate(r *http.Request, session *authn.AuthenticationSe
 	c, err := a.Config(config)
 	if err != nil {
 		return err
+	}
+
+	if (c.DisableCache) {
+		a.r.Logger().Debug("Disabling caching")
+		a.SetCaching(false)
 	}
 
 	ttl, err := time.ParseDuration(c.TTL)
